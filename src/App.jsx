@@ -146,7 +146,7 @@ export default function App() {
 
   return (
     <Provider store={reduxStore}>
-      <div className="min-h-screen p-8 flex flex-col justify-between max-w-6xl mx-auto font-sans antialiased text-slate-100">
+      <div className="min-h-screen p-8 flex flex-col justify-between max-w-6xl mx-auto  antialiased text-slate-100">
         {/* Navigation Core Control Header */}
         <header className="border-b border-slate-800 pb-6 mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="flex gap-2 ">

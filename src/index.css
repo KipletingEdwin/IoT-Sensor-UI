@@ -1,8 +1,32 @@
 
 @import "tailwindcss";
 
-
-body {
-  background-color: #0f172a;
-  color: #f8fafc;
+@theme {
+  --color-background: #0f172a;
+  --color-foreground: #f8fafc;
 }
+
+@layer base {
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body{
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: "Inter", sans-serif;
+  }
+
+  button {
+    cursor: pointer;
+  }
+  
+  .font-jetBrains {
+    font-family: "JetBrains Mono", sans-serif;
+  }
+
+
+}
+
+

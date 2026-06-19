@@ -64,9 +64,9 @@ export const ReduxCell = ({ sensorId }) => {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 my-2">
+      <div className="grid grid-cols-2 gap-2 my-2 font-jetBrains">
         <div>
-          <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">
+          <span className="text-[9px] text-slate-500 font-bold  uppercase tracking-wider block">
             Temp
           </span>
           <span className="text-sm font-mono font-bold text-slate-100">
