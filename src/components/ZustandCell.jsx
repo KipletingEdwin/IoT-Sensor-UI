@@ -63,7 +63,7 @@ export const ZustandCell = ({ sensorId }) => {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 my-2">
+      <div className="grid grid-cols-2 gap-2 my-2 font-jetBrains">
         <div>
           <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">
             Temp

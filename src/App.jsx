@@ -9,6 +9,7 @@ import { ReduxCell } from "./components/ReduxCell";
 import { ZustandCell } from "./components/ZustandCell";
 import { ChartNoAxesCombined } from "lucide-react";
 import { AnalyticsChart } from "./components/AnalyticsChart";
+import axios from "axios";
 
 // Hardcoded array of keys matching our backend PostgreSQL seeds exactly
 const SENSOR_IDS = [
@@ -25,6 +26,7 @@ const SENSOR_IDS = [
 ];
 
 export default function App() {
+
   const [framework, setFramework] = useState("redux"); // 'redux' or 'zustand'
   const [isTestRunning, setIsTestRunning] = useState(false);
   const [latencyHistoryLog, setLatencyHistoryLog] = useState([]);
@@ -38,17 +40,34 @@ export default function App() {
   const initZustand = useAssetStore((state) => state.initializeSensors);
 
   // Synchronise static seed foundations uniformly across both store providers on load
-  useEffect(() => {
-    const baselineMockData = SENSOR_IDS.map((id, index) => ({
-      sensor_id: id,
-      machine_name: `Factory Hardware Unit ${index + 1}`,
-      temperature: 40.0,
-      voltage: 220.0,
-      status: "Normal",
-    }));
+  useEffect(() => { 
 
-    initZustand(baselineMockData);
-    reduxStore.dispatch(initializeReduxSensors(baselineMockData));
+    const fetchAuthenticHardwareProfiles = async () => {
+      try{
+        const response = await axios.get('http://localhost:3000/api/v1/simulations');
+        const databaseSensors = response.data;
+
+        if(databaseSensors && databaseSensors.length > 0) {
+          initZustand(databaseSensors);
+          reduxStore.dispatch(initializeReduxSensors(databaseSensors));
+        }
+
+      } catch(err) {
+        console.log('Failed to fetch intial database profiles:', err);
+
+        const fallbackData = SENSOR_IDS.map((id, index) => ({
+          sensor_id: id,
+          machine_name: `Factory Hardware Unit ${index + 1}`,
+          tempreture: 40.0,
+          voltage: 220.0,
+          status: "Normal"
+        }));
+        initZustand(fallbackData);
+        reduxStore.dispatch(initializeReduxSensors(fallbackData));
+      }
+    };
+    fetchAuthenticHardwareProfiles();
+
   }, [initZustand]);
 
   // Connect dynamically to our streaming custom WebSocket consumer hook
@@ -98,21 +117,20 @@ export default function App() {
   const handleTriggerSimulation = async (msInterval) => {
     setAvgLatency(0);
     setTotalUpdates(0);
-    setLatencyHistoryLog([]); // 👈 Wipes old logs to keep this iteration pure
+    setLatencyHistoryLog([]); // Wipes old logs to keep this iteration pure
     setIsTestRunning(true);
 
     try {
-      await fetch("http://localhost:3000/api/v1/simulations/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ duration: 15, interval: msInterval }),
+      await axios.post("http://localhost:3000/api/v1/simulations/start", { 
+        duration: 15,
+        interval: msInterval
       });
 
       setTimeout(() => {
         setIsTestRunning(false);
       }, 15500);
     } catch (err) {
-      console.error("Communication breakdown:", err);
+      console.error("Communication breakdown contacting Rails server API layer:", err);
       setIsTestRunning(false);
     }
   };
@@ -146,7 +164,7 @@ export default function App() {
 
   return (
     <Provider store={reduxStore}>
-      <div className="min-h-screen p-8 flex flex-col justify-between max-w-6xl mx-auto  antialiased text-slate-100">
+      <div className="min-h-screen p-8 flex flex-col justify-between  mx-auto  antialiased text-slate-100">
         {/* Navigation Core Control Header */}
         <header className="border-b border-slate-800 pb-6 mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="flex gap-2 ">

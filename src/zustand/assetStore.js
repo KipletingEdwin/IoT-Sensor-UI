@@ -1,4 +1,5 @@
 
+
 import { create } from "zustand";
 
 export const useAssetStore = create((set) => ({
@@ -16,7 +17,14 @@ export const useAssetStore = create((set) => ({
     }),
 
   // High-frequency mutation action triggered by the incoming WebSockets stream
-  updateSensorSingle: (sensorId, machineName, temperature, voltage, status, arrivalTime) =>
+  updateSensorSingle: (
+    sensorId,
+    machineName,
+    temperature,
+    voltage,
+    status,
+    arrivalTime,
+  ) =>
     set((state) => {
       // Prevent updating state properties if the sensor object doesn't exist
       if (!state.sensors[sensorId]) return {};
