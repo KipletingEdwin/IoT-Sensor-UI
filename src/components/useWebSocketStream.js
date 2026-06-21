@@ -26,7 +26,7 @@ export const useWebSocketStream = (activeFramework, isRunning) => {
       { channel: "TickerChannel" },
       {
       received: (data) => {
-        const { sensor_id, machine_name, temperature, voltage, status } = data;
+        const { sensor_id, machine_name, zone_identifier, temperature, voltage, status } = data;
         const sensorId = sensor_id; 
         const arrivalTime = performance.now();
 
@@ -38,12 +38,13 @@ export const useWebSocketStream = (activeFramework, isRunning) => {
         performance.mark(`dispatch-start-${sensorId}`);
 
         if (activeFramework === 'zustand') {
-          updateZustandSensor(sensorId, machine_name, temperature, voltage, status, arrivalTime);
+          updateZustandSensor(sensorId, machine_name, zone_identifier, temperature, voltage, status, arrivalTime);
         } else {
           reduxStore.dispatch(
             updateReduxSensorSingle({
               sensor_id: sensorId,
               machine_name,
+              zoneIdentifier: zone_identifier,
               temperature,
               voltage,
               status,

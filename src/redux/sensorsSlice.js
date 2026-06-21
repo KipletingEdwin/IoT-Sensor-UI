@@ -1,35 +1,34 @@
-
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  entities: {}, // Flat hash-map layout to match the Zustand baseline configuration [3]
+  sensors: {}, // Renamed from entities to completely mirror Zustand's key structure
 };
 
 const sensorsSlice = createSlice({
   name: "sensors",
   initialState,
   reducers: {
-    // Sets up our baseline machine records on mount
     initializeReduxSensors: (state, action) => {
+      state.sensors = {};
       action.payload.forEach((sensor) => {
-        state.entities[sensor.sensor_id] = { ...sensor, lastUpdated: 0 };
+        state.sensors[sensor.sensor_id] = { ...sensor, lastUpdated: 0 };
       });
     },
-    // Handles continuous incoming high-speed WebSocket payloads
     updateReduxSensorSingle: (state, action) => {
-      const { sensor_id, machine_name, temperature, voltage, status, arrivalTime } =
-        action.payload;
-      if (state.entities[sensor_id]) {
-        state.entities[sensor_id].machine_name = machine_name;
-        state.entities[sensor_id].temperature = temperature;
-        state.entities[sensor_id].voltage = voltage;
-        state.entities[sensor_id].status = status;
-        state.entities[sensor_id].lastUpdated = arrivalTime;
+      const { sensor_id, machine_name, zoneIdentifier, temperature, voltage, status, arrivalTime } = action.payload;
+      const sensor = state.sensors[sensor_id];
+      if (sensor) {
+        // Redux Toolkit utilizes Immer natively under the hood
+        sensor.machine_name = machine_name;
+        sensor.zoneIdentifier = zoneIdentifier;
+        sensor.temperature = temperature;
+        sensor.voltage = voltage;
+        sensor.status = status;
+        sensor.lastUpdated = arrivalTime;
       }
     },
-    // Reset switch to clean the active Redux tree between runs
     clearReduxStore: (state) => {
-      state.entities = {};
+      state.sensors = {};
     },
   },
 });
